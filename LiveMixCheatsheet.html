@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Mix Cheatsheet – Legacy Church</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #111213;
+    --surface: #1a1b1e;
+    --surface2: #222428;
+    --surface3: #2a2d32;
+    --border: #333640;
+    --accent: #f0a500;
+    --accent2: #e06830;
+    --green: #3ecf8e;
+    --red: #e05050;
+    --blue: #4fa8e8;
+    --purple: #a070e0;
+    --text: #e8e8ea;
+    --text2: #9a9ba8;
+    --text3: #6a6b78;
+    --nav-w: 200px;
+  }
+
+  body {
+    font-family: sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    width: var(--nav-w);
+    min-height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    position: fixed;
+    top: 0; left: 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    overflow-y: auto;
+  }
+
+  .nav-logo {
+    padding: 20px 16px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo h2 {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .nav-logo p {
+    font-size: 10px;
+    color: var(--text3);
+    margin-top: 3px;
+  }
+
+  .nav-section {
+    padding: 10px 0 4px;
+  }
+  .nav-label {
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text3);
+    padding: 0 16px 6px;
+    font-weight: 700;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--text2);
+    border-left: 2px solid transparent;
+    transition: all .15s;
+    text-decoration: none;
+  }
+  .nav-item:hover { background: var(--surface2); color: var(--text); border-left-color: var(--border); }
+  .nav-item.active { background: var(--surface2); color: var(--accent); border-left-color: var(--accent); }
+  .nav-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── MAIN ── */
+  main {
+    margin-left: var(--nav-w);
+    flex: 1;
+    padding: 32px 32px 64px;
+    max-width: calc(100vw - var(--nav-w));
+  }
+
+  .page-header {
+    margin-bottom: 32px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .page-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  .page-header p {
+    color: var(--text2);
+    font-size: 13px;
+    margin-top: 4px;
+  }
+
+  section { display: none; }
+  section.active { display: block; }
+
+  .section-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── GRID ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 12px 16px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-body { padding: 16px; }
+
+  /* ── EQ GRAPH ── */
+  .eq-graph-wrap {
+    background: #0c0d10;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    padding: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .eq-canvas { display: block; width: 100%; }
+
+  /* ── COMPRESSOR BOX ── */
+  .comp-unit {
+    background: linear-gradient(160deg, #1e2227 0%, #161a1e 100%);
+    border: 1px solid #3a3d45;
+    border-radius: 12px;
+    padding: 14px 16px 16px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.04);
+    position: relative;
+  }
+  .comp-unit::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 16px; right: 16px; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.07), transparent);
+  }
+  .comp-brand {
+    font-size: 8px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #555;
+    text-align: center;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+  .comp-preset-label {
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 12px;
+    padding: 3px 0;
+    border-top: 1px solid #333;
+    border-bottom: 1px solid #333;
+  }
+  .comp-knobs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .comp-knobs-5 {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .knob-group { text-align: center; }
+  .knob {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #3a3d45, #1a1c22);
+    border: 2px solid #444;
+    margin: 0 auto 4px;
+    position: relative;
+    box-shadow: 0 2px 6px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .knob::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    transform: translateX(-50%) var(--rot, rotate(0deg));
+    width: 2px;
+    height: 10px;
+    background: var(--accent);
+    border-radius: 2px;
+    transform-origin: bottom center;
+  }
+  .knob-label {
+    font-size: 9px;
+    color: var(--text3);
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    line-height: 1.2;
+  }
+  .knob-value {
+    font-size: 11px;
+    color: var(--text);
+    font-weight: 700;
+    margin-bottom: 1px;
+  }
+  .comp-meters {
+    display: flex;
+    gap: 6px;
+    align-items: flex-end;
+    height: 36px;
+    background: #0c0e12;
+    border-radius: 6px;
+    padding: 5px 8px;
+    border: 1px solid #2a2d35;
+  }
+  .meter-bar {
+    flex: 1;
+    border-radius: 2px;
+    background: linear-gradient(to top, var(--green), var(--accent), var(--red));
+    transition: height .3s;
+    min-height: 2px;
+  }
+  .comp-switch-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    justify-content: center;
+  }
+  .comp-switch {
+    font-size: 9px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: #1a1c22;
+    border: 1px solid #333;
+    color: var(--text3);
+    letter-spacing: .5px;
+    text-transform: uppercase;
+  }
+  .comp-switch.on { background: #1e2a18; border-color: var(--green); color: var(--green); }
+
+  /* ── TABLE ── */
+  .info-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .info-table th { text-align: left; padding: 6px 10px; background: var(--surface2); color: var(--text3); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; }
+  .info-table td { padding: 7px 10px; border-bottom: 1px solid var(--border); color: var(--text); }
+  .info-table tr:last-child td { border-bottom: none; }
+  .val { color: var(--accent); font-weight: 700; font-family: monospace; }
+  .cut { color: var(--red); }
+  .boost { color: var(--green); }
+
+  /* ── GATE ── */
+  .gate-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 700;
+  }
+  .gate-yes { background: rgba(62,207,142,.12); color: var(--green); border: 1px solid rgba(62,207,142,.3); }
+  .gate-no { background: rgba(100,100,120,.1); color: var(--text3); border: 1px solid var(--border); }
+
+  /* ── TABS for presets ── */
+  .preset-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .preset-tab {
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text2);
+    cursor: pointer;
+    transition: all .12s;
+  }
+  .preset-tab.active { background: rgba(240,165,0,.12); border-color: var(--accent); color: var(--accent); }
+
+  /* ── NOTES ── */
+  .note-box {
+    background: rgba(240,165,0,.06);
+    border: 1px solid rgba(240,165,0,.2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--text2);
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+  .note-box strong { color: var(--accent); }
+
+  /* ── CHECKLIST ── */
+  .checklist { list-style: none; }
+  .checklist li {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .checklist li::before { content: '◈'; color: var(--accent); font-size: 10px; }
+
+  /* ── BUS / FX BANDS ── */
+  .band-list { display: flex; flex-direction: column; gap: 10px; }
+  .band-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+  .band-freq {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    font-family: monospace;
+  }
+  .band-name { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 3px; }
+  .band-params { font-size: 12px; color: var(--text2); line-height: 1.7; }
+  .band-purpose { font-size: 11px; color: var(--green); font-style: italic; margin-top: 4px; }
+  .critical-badge { display: inline-block; font-size: 9px; background: rgba(224,80,80,.15); color: var(--red); border: 1px solid rgba(224,80,80,.3); border-radius: 4px; padding: 1px 6px; margin-left: 6px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+
+  /* ── COMP PRESETS GRID ── */
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+
+  /* ── ROUTING ── */
+  .routing-block {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .routing-block h4 { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+  .routing-block ul { list-style: none; }
+  .routing-block ul li { font-size: 12px; color: var(--text2); padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,.04); }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ── GR meter animation ── */
+  @keyframes pulse { 0%,100%{height:40%} 50%{height:70%} }
+</style>
+</head>
+<body>
+
+<!-- ═══ NAVIGATION ═══ -->
+<nav>
+  <div class="nav-logo">
+    <h2>Live Mix</h2>
+    <p>FOH Reference · Legacy Church</p>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Overview</div>
+    <a class="nav-item active" onclick="showSection('philosophy')">
+      <span class="nav-dot" style="background:#f0a500"></span>Core Philosophy
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Drums</div>
+    <a class="nav-item" onclick="showSection('kick')">
+      <span class="nav-dot" style="background:#e06830"></span>Kick
+    </a>
+    <a class="nav-item" onclick="showSection('snare')">
+      <span class="nav-dot" style="background:#e06830"></span>Snare
+    </a>
+    <a class="nav-item" onclick="showSection('toms')">
+      <span class="nav-dot" style="background:#e06830"></span>Toms
+    </a>
+    <a class="nav-item" onclick="showSection('overheads')">
+      <span class="nav-dot" style="background:#e06830"></span>Overheads
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Band</div>
+    <a class="nav-item" onclick="showSection('bass')">
+      <span class="nav-dot" style="background:#4fa8e8"></span>Bass Guitar
+    </a>
+    <a class="nav-item" onclick="showSection('keys')">
+      <span class="nav-dot" style="background:#4fa8e8"></span>Keys
+    </a>
+    <a class="nav-item" onclick="showSection('egtr')">
+      <span class="nav-dot" style="background:#4fa8e8"></span>Electric Guitar
+    </a>
+    <a class="nav-item" onclick="showSection('agtr')">
+      <span class="nav-dot" style="background:#4fa8e8"></span>Acoustic Guitar
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Vocals</div>
+    <a class="nav-item" onclick="showSection('lead')">
+      <span class="nav-dot" style="background:#a070e0"></span>Lead Vocals
+    </a>
+    <a class="nav-item" onclick="showSection('bvs')">
+      <span class="nav-dot" style="background:#a070e0"></span>Backing Vocals
+    </a>
+    <a class="nav-item" onclick="showSection('speak')">
+      <span class="nav-dot" style="background:#a070e0"></span>Speaking Voice
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Bus Processing</div>
+    <a class="nav-item" onclick="showSection('drumbus')">
+      <span class="nav-dot" style="background:#3ecf8e"></span>Drum Bus
+    </a>
+    <a class="nav-item" onclick="showSection('bandbus')">
+      <span class="nav-dot" style="background:#3ecf8e"></span>Band Bus
+    </a>
+    <a class="nav-item" onclick="showSection('vocalbus')">
+      <span class="nav-dot" style="background:#3ecf8e"></span>Vocal Bus
+    </a>
+    <a class="nav-item" onclick="showSection('masterbus')">
+      <span class="nav-dot" style="background:#3ecf8e"></span>Master Bus
+    </a>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">FX & Tools</div>
+    <a class="nav-item" onclick="showSection('fx')">
+      <span class="nav-dot" style="background:#e05050"></span>FX Setup
+    </a>
+    <a class="nav-item" onclick="showSection('routing')">
+      <span class="nav-dot" style="background:#e05050"></span>Routing
+    </a>
+    <a class="nav-item" onclick="showSection('checklist')">
+      <span class="nav-dot" style="background:#e05050"></span>Quick Checklist
+    </a>
+  </div>
+</nav>
+
+<!-- ═══ MAIN ═══ -->
+<main>
+<div class="page-header">
+  <h1>Live Mix Cheatsheet</h1>
+  <p>Worship Production Guide · FOH Reference · Legacy Church</p>
+</div>
+
+<!-- ══ PHILOSOPHY ══ -->
+<section id="philosophy" class="active">
+  <div class="section-title">Core Mix Philosophy</div>
+  <div class="grid-2" style="margin-bottom:20px">
+    <div class="card">
+      <div class="card-header">🎯 What You're Aiming For</div>
+      <div class="card-body">
+        <ul class="checklist">
+          <li>Deep but <strong>controlled low end</strong> — kick + bass only</li>
+          <li><strong>Scooped low-mids</strong> — clean, never muddy</li>
+          <li><strong>Forward, compressed</strong> vocals</li>
+          <li><strong>Wide stereo</strong> instruments</li>
+          <li>Heavy but <strong>clean FX</strong> — verbs + delays doing a lot of work</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">🏗️ Mix Building Order</div>
+      <div class="card-body">
+        <table class="info-table">
+          <tr><td class="val">Step 1</td><td>Gain structure — peaks around <span class="val">-12 dBFS</span></td></tr>
+          <tr><td class="val">Step 2</td><td>HPF everything (except kick & bass)</td></tr>
+          <tr><td class="val">Step 3</td><td>Build foundation — Kick → Bass → Snare</td></tr>
+          <tr><td class="val">Step 4</td><td>Add instruments — cut 250 Hz often</td></tr>
+          <tr><td class="val">Step 5</td><td>Bring in vocals <em>last</em>, mix around them</td></tr>
+          <tr><td class="val">Step 6</td><td>Add FX — start subtle, build in choruses</td></tr>
+          <tr><td class="val">Step 7</td><td>Final bus compression — glue, don't squash</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">⚡ Golden Rules</div>
+    <div class="card-body">
+      <div class="grid-3">
+        <div class="note-box">If you're moving <strong>individual channels</strong> mid-song… your DCAs aren't set up right.</div>
+        <div class="note-box">The biggest difference is <strong>CONTROL + CONSISTENCY + FX AUTOMATION</strong> — not EQ or compression.</div>
+        <div class="note-box">When vocals get lost → pull <strong>Band DCA down slightly</strong>. NOT just push vocals up.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ KICK ══ -->
+<section id="kick">
+  <div class="section-title">Drum Kick <span class="badge" style="background:rgba(224,104,48,.15);color:#e06830;border:1px solid rgba(224,104,48,.3)">Drums</span></div>
+  <div class="note-box">Kick & snare = <strong>punchy, transient-heavy</strong>. Overheads = your cymbal sound (not close mics).</div>
+  <div class="grid-2" style="margin-bottom:20px">
+    <div class="card">
+      <div class="card-header">📊 EQ Spectrum</div>
+      <div class="card-body">
+        <div class="eq-graph-wrap">
+          <canvas class="eq-canvas" id="eq-kick" width="600" height="220"></canvas>
+        </div>
+        <table class="info-table" style="margin-top:12px">
+          <tr><th>Band</th><th>Frequency</th><th>Type</th><th>Action</th></tr>
+          <tr><td>HPF</td><td class="val">OFF / 30–40 Hz</td><td>High-Pass</td><td>—</td></tr>
+          <tr><td>Low</td><td class="val">50–80 Hz</td><td>Bell</td><td class="boost">↑ Boost (thump)</td></tr>
+          <tr><td>Low-mid</td><td class="val">200–400 Hz</td><td>Bell</td><td class="cut">↓ Cut (mud)</td></tr>
+          <tr><td>High-mid</td><td class="val">3–5 kHz</td><td>Bell</td><td class="boost">↑ Boost (click)</td></tr>
+          <tr><td>High</td><td class="val">8–10 kHz</td><td>Shelf</td><td class="boost">↑ Small boost (air)</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">🎛️ Gate & Compressor</div>
+      <div class="card-body">
+        <div style="margin-bottom:14px">
+          <span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">Gate</span><br>
+          <span style="margin-top:5px;display:inline-block" class="gate-badge gate-yes">● Yes — fast attack / medium release</span>
+        </div>
+        <div class="preset-tabs" id="kick-tabs">
+          <div class="preset-tab active" onclick="switchPreset('kick','punch')">Punch</div>
+          <div class="preset-tab" onclick="switchPreset('kick','tight')">Tight</div>
+          <div class="preset-tab" onclick="switchPreset('kick','soft')">Soft</div>
+        </div>
+        <div id="kick-comp"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SNARE ══ -->
+<section id="snare">
+  <div class="section-title">Drum Snare <span class="badge" style="background:rgba(224,104,48,.15);color:#e06830;border:1px solid rgba(224,104,48,.3)">Drums</span></div>
+  <div class="grid-2" style="margin-bottom:20px">
+    <div class="card">
+      <div class="card-header">📊 EQ Spectrum</div>
+      <div class="card-body">
+        <div class="eq-graph-wrap">
+          <canvas class="eq-canvas" id="eq-snare" width="600" height="220"></canvas>
+        </div>
+        <table class="info-table" style="margin-top:12px">
+          <tr><th>Band</th><th>Frequency</th><th>Type</th><th>Action</th></tr>
+          <tr><td>HPF</td><td class="val">80–100 Hz</td><td>High-Pass</td><td>—</td></tr>
+          <tr><td>Low</td><td class="val">150–200 Hz</td><td>Bell</td><td class="boost">↑ Boost (body)</td></tr>
+          <tr><td>Low-mid</td><td class="val">400–800 Hz</td><td>Bell</td><td class="cut">↓ Cut</td></tr>
+          <tr><td>High-mid</td><td class="val">5–7 kHz</td><td>Bell</td><td class="boost">↑ Boost (crack)</td></tr>
+          <tr><td>High</td><td class="val">10 kHz</td><td>Shelf</td><td class="boost">↑ Add snap</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">🎛️ Gate & Compressor</div>
+      <div class="card-body">
+        <div style="margin-bottom:14px">
+          <span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">Gate</span><br>
+          <span style="margin-top:5px;display:inline-block" class="gate-badge gate-yes">● Yes — medium attack, short release</span>
+        </div>
+        <div class="preset-tabs" id="snare-tabs">
+          <div class="preset-tab active" onclick="switchPreset('snare','punch')">Punch</div>
+          <div class="preset-tab" onclick="switchPreset('snare','fat')">Fat</div>
+          <div class="preset-tab" onclick="switchPreset('snare','soft')">Soft</div>
+        </div>
+        <div id="snare-comp"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TOMS ══ -->
+<section id="toms">
+  <div class="section-title">Drum Toms <span class="badge" style="background:rgba(224,104,48,.15);color:#e06830;border:1px solid rgba(224,104,48,.3)">Drums</span></div>
+  <div class="grid-2" style="margin-bottom:20px">
+    <div class="card">
+      <div class="card-header">📊 EQ Spectrum</div>
+      <div class="card-body">
+        <div class="eq-graph-wrap">
+          <canvas class="eq-canvas" id="eq-toms" width="600" height="220"></canvas>
+        </div>
+        <table class="info-table" style="margin-top:12px">
+          <tr><th>Band</th><th>Frequency</th><th>Type</th><th>Action</th></tr>
+          <tr><td>HPF</td><td class="val">60–80 Hz</td><td>High-Pass</td><td>—</td></tr>
+          <tr><td>Low</td><td class="val">80–120 Hz</td><td>Bell</td><td class="boost">↑ Boost (weight)</td></tr>
+          <tr><td>Low-mid</td><td class="val">300–600 Hz</td><td>Bell</td><td class="cut">↓ Cut (mud)</td></tr>
+          <tr><td>High-mid</td><td class="val">4–6 kHz</td><td>Bell</td><td class="boost">↑ Boost (attack)</td></tr>
+          <tr><td>High</td><td class="val">—</td><td>Shelf</td><td>Slight lift if needed</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">🎛️ Gate & Compressor</div>
+      <div class="card-body">
+        <div style="margin-bottom:14px">
+          <span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">Gate</span><br>
+          <span style="margin-top:5px;display:inline-block" class="gate-badge gate-yes">● Yes — essential (fast attack, medium release)</span>
+        </div>
+        <div id="toms-comp"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ OVERHEADS ══ -->
+<section id="overheads">
+  <div class="section-title">Drum Overheads <span class="badge" style="background:rgba(224,104,48,.15);color:#e06830;border:1px solid rgba(224,104,48,.3)">Drums</span></div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">📊 EQ Spectrum</div>
+      <div class="card-body">
+        <div class="eq-graph-wrap">
+          <canvas class="eq-canvas" id="eq-oh" width="600" height="220"></canvas>
+        </div>
+        <table class="info-table" style="margin-top:12px">
+          <tr><th>Band</th><th>Frequency</th><th>Type</th><th>Action</th></tr>
+          <tr><td>HPF</td><td class="val">200–400 Hz</td><td>High-Pass</td><td>—</td></tr>
+          <tr><td>Low-mid</td><td class="val">200–400 Hz</td><td>Bell</td><td class="cut">↓ Cut</td></tr>
+          <tr><td>Mid</td><td class="val">2–4 kHz</td><td>Bell</td><td class="cut">↓ Smooth if harsh</td></tr>
+          <tr><td>High</td><td class="val">8–12 kHz</td><td>Shelf</td><td class="boost">↑ Boost (shimmer)</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">🎛️ Gate & Compressor</div>
+      <div class="card-body">
+        <div style="margin-bottom:14px">
+          <span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">Gate</span><br>
+          <span style="margin-top:5px;display:inline-block" class="gate-badge gate-no">○ No gate</span>
+        </div>
+        <div id="oh-comp"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ BASS ══ -->
+<section id="bass">
+  <div class="section-title">Bass Guitar <span class="badge" style="background:rgba(79,168,232,.15);color:#4fa8e8;border:1px solid rgba(79,168,232,.3)">Band</span></div>
+  <div class="note-box">Keep it <strong>consistent, not dynamic</strong>. Target: <strong>It never disappears in the mix.</strong> Use 2-stage compression if possible: Channel 4:1 (peaks) + Bus 2:1 (smooth).</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">📊 EQ Spectrum</div>
+      <div class="card-body">
+        <div class="eq-graph-wrap">
+          <canvas class="eq-canvas" id="eq-bass" width="600" height="220"></canvas>
+        </div>
+        <table class="info-table" style="margin-top:12px">
+          <tr><th>Band</th><th>Frequency</th><th>Type</th><th>Action</th></tr>
+          <tr><td>HPF</td><td class="val">40–60 Hz</td><td>High-Pass</td><td>—</td></tr>
+          <tr><td>Low</td><td class="val">60–100 Hz</td><td>Bell</td><td class="boost">↑ Boost (weight)</td></tr>
+          <tr><td>Low-mid</td><td class="val">200–400 Hz</td><td>Bell</td><td class="cut">↓ Cut (mud)</td></tr>
+          <tr><td>High-mid</td><td class="val">700 Hz–1.5 kHz</td><td>Bell</td><td class="boost">↑ Boost (presence)</td></tr>
+          <tr><td>High</td><td class="val">—</td><td>Shelf</td><td class="boost">↑ Slight presence</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">🎛️ Gate & Compressor</div>
+      <div class="card-body">
+        <div style="margin-bottom:14px">
+          <span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">Gate</span><br>
+          <span style="margin-top:5px;display:inline-block" class="gate-badge gate-no">○ No gate</span>
+        </div>
+        <div class="preset-tabs" id="bass-tabs">
+          <div class="preset-tab active" onclick="switchPreset('bass','solid')">Solid (Go-To)</div>
+          <div class="preset-tab" onclick="switchPreset('bass','tight')">Tight</div>
+        </div>
+        <div id="bass-comp"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ KEYS ══ -->
+<section id="keys">
+  <div class="section-title">Keyboards <span class="badge" style="background:rgba(79,168,232,.15);color:#4fa8e8;border:1px solid rgba(79,168,232,.3)">Band</span></div>
+  <div class="note-box">Pads = wide + soft. Piano = midrange focus. <strong>HPF aggressively</strong> to avoid mud.</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">📊 EQ Spectrum</div>
+      <div class="card-body">
+        <div class="eq-graph-wrap">
+          <canvas class="eq-canvas" id="eq-keys" width="600" height="220"></canvas>
+        </div>
+        <table class="info-table" style="margin-top:12px">
+          <tr><th>Band</th><th>Frequency</th><th>Type</th><th>Action</th></tr>
+          <tr><td>HPF</td><td class="val">80–120 Hz</td><td>High-Pass</td><td>—</td></tr>
+          <tr><td>Low</td><td class="val">—</td><td>Bell</td><td class="cut">↓ Cut if clashing with bass</td></tr>
+          <tr><td>Low-mid</td><td class="val">200–400 Hz</td><td>Bell</td><td class="cut">↓ Cut (mud)</td></tr>
+          <tr><td>High-mid</td><td class="val">2–5 kHz</td><td>Bell</td><td class="boost">↑ Boost (clarity)</td></tr>
+          <tr><td>High</td><td class="val">8–10 kHz</td><td>Shelf</td><td class="boost">↑ Add air if needed</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">🎛️ Gate & Compressor</div>
+      <div class="card-body">
+        <div style="margin-bottom:14px">
+          <span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">Gate</span><br>
+          <span style="margin-top:5px;display:inline-block" class="gate-badge gate-no">○ No gate</span>
+        </div>
+        <div class="preset-tabs" id="keys-tabs">
+          <div class="preset-tab active" onclick="switchPreset('keys','even')">Even</div>
+          <div class="preset-tab" onclick="switchPreset('keys','punch')">Punch</div>
+          <div class="preset-tab" onclick="switchPreset('keys','soft')">Soft</div>
+        </div>
+        <div id="keys-comp"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ ELECTRIC GUITAR ══ -->
+<section id="egtr">
+  <div class="section-title">Electric Guitar <span class="badge" style="background:rgba(79,168,232,.15);color:#4fa8e8;border:1px solid rgba(79,168,232,.3)">Band</span></div>
+  <div class="note-box">Hard pan <strong>L/R where possible</strong>. Keep midrange controlled — cut 300 Hz often.</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">📊 EQ Spectrum</div>
+      <div class="card-body">
+        <div class="eq-graph-wrap">
+          <canvas class="eq-canvas" id="eq-egtr" width="600" height="220"></canvas>
+        </div>
+        <table class="info-table" style="margin-top:12px">
+          <tr><th>Band</th><th>Frequency</th><th>Type</th><th>Action</th></tr>
+          <tr><td>HPF</td><td class="val">80–120 Hz</td><td>High-Pass</td><td>—</td></tr>
+          <tr><td>Low</td><td class="val">—</td><td>Bell</td><td class="cut">↓ Cut</td></tr>
+          <tr><td>Low-mid</td><td class="val">300–500 Hz</td><td>Bell</td><td class="cut">↓ Cut</td></tr>
+          <tr><td>High-mid</td><td class="val">2–4 kHz</td><td>Bell</td><td class="boost">↑ Boost (presence)</td></tr>
+          <tr><td>High</td><td class="val">—</td><td>Shelf</td><td>Gentle shelf if dull</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">🎛️ Gate & Compressor</div>
+      <div class="card-body">
+        <div style="margin-bottom:14px">
+          <span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">Gate</span><br>
+          <span style="margin-top:5px;display:inline-block" class="gate-badge gate-no">○ Optional (for high gain)</span>
+        </div>
+        <div id="egtr-comp"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ ACOUSTIC GUITAR ══ -->
+<section id="agtr">
+  <div class="section-title">Acoustic Guitar <span class="badge" style="background:rgba(79,168,232,.15);color:#4fa8e8;border:1px solid rgba(79,168,232,.3)">Band</span></div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">📊 EQ Spectrum</div>
+      <div class="card-body">
+        <div class="eq-graph-wrap">
+          <canvas class="eq-canvas" id="eq-agtr" width="600" height="220"></canvas>
+        </div>
+        <table class="info-table" style="margin-top:12px">
+          <tr><th>Band</th><th>Frequency</th><th>Type</th><th>Action</th></tr>
+          <tr><td>HPF</td><td class="val">100–150 Hz</td><td>High-Pass</td><td>—</td></tr>
+          <tr><td>Low</td><td class="val">—</td><td>Bell</td><td class="cut">↓ Cut</td></tr>
+          <tr><td>Low-mid</td><td class="val">200–400 Hz</td><td>Bell</td><td class="cut">↓ Cut (mud)</td></tr>
+          <tr><td>High-mid</td><td class="val">3–5 kHz</td><td>Bell</td><td class="boost">↑ Boost (clarity)</td></tr>
+          <tr><td>High</td><td class="val">8–10 kHz</td><td>Shelf</td><td class="boost">↑ Boost (air)</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">🎛️ Gate & Compressor</div>
+      <div class="card-body">
+        <div style="margin-bottom:14px">
+          <span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">Gate</span><br>
+          <span style="margin-top:5px;display:inline-block" class="gate-badge gate-no">○ No (or very gentle)</span>
+        </div>
+        <div id="agtr-comp"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ LEAD VOCALS ══ -->
+<section id="lead">
+  <div class="section-title">Lead Vocals <span class="badge" style="background:rgba(160,112,224,.15);color:#a070e0;border:1px solid rgba(160,112,224,.3)">Vocals</span></div>
+  <div class="note-box">Modern Vocals = <strong>Compressed · Bright · Consistent · Sitting ON TOP of mix</strong></div>
+  <div class="grid-2" style="margin-bottom:20px">
+    <div class="card">
+      <div class="card-header">📊 EQ Spectrum</div>
+      <div class="card-body">
+        <div class="eq-graph-wrap">
+          <canvas class="eq-canvas" id="eq-lead" width="600" height="220"></canvas>
+        </div>
+        <table class="info-table" style="margin-top:12px">
+          <tr><th>Band</th><th>Frequency</th><th>Type</th><th>Action</th></tr>
+          <tr><td>HPF</td><td class="val">80–120 Hz</td><td>High-Pass</td><td>—</td></tr>
+          <tr><td>Low</td><td class="val">—</td><td>Bell</td><td class="cut">↓ Cut</td></tr>
+          <tr><td>Low-mid</td><td class="val">200–400 Hz</td><td>Bell</td><td class="cut">↓ Cut (muddiness)</td></tr>
+          <tr><td>High-mid</td><td class="val">2–5 kHz</td><td>Bell</td><td class="boost">↑ Boost (presence)</td></tr>
+          <tr><td>Air</td><td class="val">10–12 kHz</td><td>Shelf</td><td class="boost">↑ Boost (air)</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">🎛️ Gate & Compressor</div>
+      <div class="card-body">
+        <div style="margin-bottom:14px">
+          <span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">Gate</span><br>
+          <span style="margin-top:5px;display:inline-block" class="gate-badge gate-yes">● Light gate (or expander)</span>
+        </div>
+        <div id="lead-comp"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">♂️♀️ Male vs Female Vocal Differences</div>
+    <div class="card-body">
+      <table class="info-table">
+        <tr><th>Setting</th><th>Male Vocal</th><th>Female Vocal</th></tr>
+        <tr><td>HPF</td><td class="val">80–100 Hz</td><td class="val">100–120 Hz</td></tr>
+        <tr><td>Mud Cut</td><td><span class="val">200–350 Hz</span> (strong)</td><td><span class="val">200–300 Hz</span> (light)</td></tr>
+        <tr><td>Presence Boost</td><td class="val">2–4 kHz</td><td class="val">4–6 kHz</td></tr>
+        <tr><td>Air</td><td class="val">10–12 kHz</td><td class="val">10–14 kHz</td></tr>
+        <tr><td>Watch out for</td><td class="cut">Muddy</td><td class="cut">Harsh / Sibilant</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══ BACKING VOCALS ══ -->
+<section id="bvs">
+  <div class="section-title">Backing Vocals <span class="badge" style="background:rgba(160,112,224,.15);color:#a070e0;border:1px solid rgba(160,112,224,.3)">Vocals</span></div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">📊 EQ Spectrum</div>
+      <div class="card-body">
+        <div class="eq-graph-wrap">
+          <canvas class="eq-canvas" id="eq-bvs" width="600" height="220"></canvas>
+        </div>
+        <table class="info-table" style="margin-top:12px">
+          <tr><th>Band</th><th>Frequency</th><th>Type</th><th>Action</th></tr>
+          <tr><td>HPF</td><td class="val">120–180 Hz</td><td>High-Pass</td><td>—</td></tr>
+          <tr><td>Low</td><td class="val">—</td><td>Bell</td><td class="cut">↓ Cut</td></tr>
+          <tr><td>Low-mid</td><td class="val">—</td><td>Bell</td><td class="cut">↓ Cut</td></tr>
+          <tr><td>High-mid</td><td class="val">3–6 kHz</td><td>Bell</td><td class="boost">↑ Boost (clarity)</td></tr>
+          <tr><td>High</td><td class="val">—</td><td>Shelf</td><td class="boost">↑ Light air</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">🎛️ Gate & Compressor</div>
+      <div class="card-body">
+        <div style="margin-bottom:14px">
+          <span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">Gate</span><br>
+          <span style="margin-top:5px;display:inline-block" class="gate-badge gate-yes">● Light gate</span>
+        </div>
+        <div class="preset-tabs" id="bvs-tabs">
+          <div class="preset-tab active" onclick="switchPreset('bvs','blend')">Blend</div>
+          <div class="preset-tab" onclick="switchPreset('bvs','tight')">Tight</div>
+          <div class="preset-tab" onclick="switchPreset('bvs','soft')">Soft</div>
+        </div>
+        <div id="bvs-comp"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SPEAKING VOICE ══ -->
+<section id="speak">
+  <div class="section-title">Speaking Voice <span class="badge" style="background:rgba(160,112,224,.15);color:#a070e0;border:1px solid rgba(160,112,224,.3)">Vocals</span></div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">📊 EQ Spectrum</div>
+      <div class="card-body">
+        <div class="eq-graph-wrap">
+          <canvas class="eq-canvas" id="eq-speak" width="600" height="220"></canvas>
+        </div>
+        <table class="info-table" style="margin-top:12px">
+          <tr><th>Band</th><th>Frequency</th><th>Type</th><th>Action</th></tr>
+          <tr><td>HPF</td><td class="val">100–150 Hz</td><td>High-Pass</td><td>—</td></tr>
+          <tr><td>Low</td><td class="val">—</td><td>Bell</td><td class="cut">↓ Cut</td></tr>
+          <tr><td>Low-mid</td><td class="val">200–400 Hz</td><td>Bell</td><td class="cut">↓ Cut (mud)</td></tr>
+          <tr><td>High-mid</td><td class="val">3–5 kHz</td><td>Bell</td><td class="boost">↑ Boost (clarity)</td></tr>
+          <tr><td>High</td><td class="val">—</td><td>Shelf</td><td class="boost">↑ Slight air</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">🎛️ Gate & Compressor</div>
+      <div class="card-body">
+        <div style="margin-bottom:14px">
+          <span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;">Gate</span><br>
+          <span style="margin-top:5px;display:inline-block" class="gate-badge gate-yes">● Yes — gentle</span>
+        </div>
+        <div class="preset-tabs" id="speak-tabs">
+          <div class="preset-tab active" onclick="switchPreset('speak','clear')">Clear</div>
+          <div class="preset-tab" onclick="switchPreset('speak','firm')">Firm</div>
+          <div class="preset-tab" onclick="switchPreset('speak','natural')">Natural</div>
+        </div>
+        <div id="speak-comp"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ DRUM BUS ══ -->
+<section id="drumbus">
+  <div class="section-title">Drum Bus <span class="badge" style="background:rgba(62,207,142,.15);color:#3ecf8e;border:1px solid rgba(62,207,142,.3)">Bus</span></div>
+  <div class="note-box">Add slight top-end lift (shine). Use these groups to process instruments together and glue.</div>
+  <div class="grid-2" style="margin-bottom:20px">
+    <div class="card">
+      <div class="card-header">🎛️ Compressor</div>
+      <div class="card-body">
+        <div class="preset-tabs" id="drumbus-tabs">
+          <div class="preset-tab active" onclick="switchPreset('drumbus','glue')">Glue</div>
+          <div class="preset-tab" onclick="switchPreset('drumbus','punch')">Punch</div>
+        </div>
+        <div id="drumbus-comp"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">📊 4-Band Multiband Compressor</div>
+      <div class="card-body">
+        <div class="note-box" style="margin-bottom:12px">Goal: <strong>Tight low end · Controlled low-mids · Punchy attack · Smooth cymbals</strong></div>
+        <div class="band-list" id="drumbus-mbc"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">📊 Dynamic EQ — Clean + Wide</div>
+    <div class="card-body">
+      <div class="note-box" style="margin-bottom:12px">Goal: <strong>Remove mud dynamically · Keep clarity without thinning</strong></div>
+      <div class="band-list" id="drumbus-deq"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ BAND BUS ══ -->
+<section id="bandbus">
+  <div class="section-title">Band Bus <span class="badge" style="background:rgba(62,207,142,.15);color:#3ecf8e;border:1px solid rgba(62,207,142,.3)">Bus</span></div>
+  <div class="note-box">This "glues" the band without killing dynamics. Keys, Electric Guitars, Acoustic Guitars, Tracks.</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">🎛️ Compressor</div>
+      <div class="card-body">
+        <div id="bandbus-comp"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">📊 Dynamic EQ — Clean + Wide</div>
+      <div class="card-body">
+        <div class="note-box" style="margin-bottom:12px">Goal: <strong>Remove mud dynamically · Keep clarity without thinning</strong></div>
+        <div class="band-list" id="bandbus-deq"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ VOCAL BUS ══ -->
+<section id="vocalbus">
+  <div class="section-title">Vocal Bus <span class="badge" style="background:rgba(62,207,142,.15);color:#3ecf8e;border:1px solid rgba(62,207,142,.3)">Bus</span></div>
+  <div class="note-box">This is what makes vocals feel <strong>"expensive"</strong>.</div>
+  <div class="grid-2" style="margin-bottom:20px">
+    <div class="card">
+      <div class="card-header">🎛️ Compressor</div>
+      <div class="card-body">
+        <div class="preset-tabs" id="vocalbus-tabs">
+          <div class="preset-tab active" onclick="switchPreset('vocalbus','glue')">Glue</div>
+          <div class="preset-tab" onclick="switchPreset('vocalbus','upfront')">Upfront</div>
+          <div class="preset-tab" onclick="switchPreset('vocalbus','soft')">Soft</div>
+        </div>
+        <div id="vocalbus-comp"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">📊 Dynamic EQ — Polished + Forward</div>
+      <div class="card-body">
+        <div class="note-box" style="margin-bottom:12px">Goal: <strong>Keep vocals consistent · Bright · Never harsh</strong></div>
+        <div class="band-list" id="vocalbus-deq"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ MASTER BUS ══ -->
+<section id="masterbus">
+  <div class="section-title">Master Bus <span class="badge" style="background:rgba(62,207,142,.15);color:#3ecf8e;border:1px solid rgba(62,207,142,.3)">Bus</span></div>
+  <div class="note-box">Just <strong>glue</strong> — not volume.</div>
+  <div class="comp-grid">
+    <div class="comp-unit">
+      <div class="comp-brand">Master Bus · Glue</div>
+      <div class="comp-preset-label">GLUE</div>
+      <div class="comp-knobs comp-knobs-5">
+        <div class="knob-group"><div class="knob" style="--rot:rotate(-60deg)"></div><div class="knob-value">2:1</div><div class="knob-label">Ratio</div></div>
+        <div class="knob-group"><div class="knob" style="--rot:rotate(10deg)"></div><div class="knob-value">30 ms</div><div class="knob-label">Attack</div></div>
+        <div class="knob-group"><div class="knob" style="--rot:rotate(60deg)"></div><div class="knob-value">Auto</div><div class="knob-label">Release</div></div>
+        <div class="knob-group"><div class="knob" style="--rot:rotate(-80deg)"></div><div class="knob-value">1–3 dB</div><div class="knob-label">GR</div></div>
+        <div class="knob-group"><div class="knob" style="--rot:rotate(-20deg)"></div><div class="knob-value">Soft</div><div class="knob-label">Knee</div></div>
+      </div>
+    </div>
+    <div class="comp-unit">
+      <div class="comp-brand">Master Bus · Punch</div>
+      <div class="comp-preset-label">PUNCH</div>
+      <div class="comp-knobs comp-knobs-5">
+        <div class="knob-group"><div class="knob" style="--rot:rotate(-40deg)"></div><div class="knob-value">2–3:1</div><div class="knob-label">Ratio</div></div>
+        <div class="knob-group"><div class="knob" style="--rot:rotate(20deg)"></div><div class="knob-value">40 ms</div><div class="knob-label">Attack</div></div>
+        <div class="knob-group"><div class="knob" style="--rot:rotate(40deg)"></div><div class="knob-value">100 ms</div><div class="knob-label">Release</div></div>
+        <div class="knob-group"><div class="knob" style="--rot:rotate(-70deg)"></div><div class="knob-value">2–4 dB</div><div class="knob-label">GR</div></div>
+        <div class="knob-group"><div class="knob" style="--rot:rotate(-10deg)"></div><div class="knob-value">Medium</div><div class="knob-label">Knee</div></div>
+      </div>
+    </div>
+    <div class="comp-unit">
+      <div class="comp-brand">Master Bus · Transparent</div>
+      <div class="comp-preset-label">TRANSPARENT</div>
+      <div class="comp-knobs comp-knobs-5">
+        <div class="knob-group"><div class="knob" style="--rot:rotate(-70deg)"></div><div class="knob-value">1.5–2:1</div><div class="knob-label">Ratio</div></div>
+        <div class="knob-group"><div class="knob" style="--rot:rotate(60deg)"></div><div class="knob-value">Slow</div><div class="knob-label">Attack</div></div>
+        <div class="knob-group"><div class="knob" style="--rot:rotate(60deg)"></div><div class="knob-value">Auto</div><div class="knob-label">Release</div></div>
+        <div class="knob-group"><div class="knob" style="--rot:rotate(-85deg)"></div><div class="knob-value">1–2 dB</div><div class="knob-label">GR</div></div>
+        <div class="knob-group"><div class="knob" style="--rot:rotate(-30deg)"></div><div class="knob-value">Soft</div><div class="knob-label">Knee</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FX ══ -->
+<section id="fx">
+  <div class="section-title">FX Setup</div>
+  <div class="note-box"><strong>This is where most live mixes fall short.</strong> Ride the vocal delay live — this is huge for Elevation + Bethel style.</div>
+  <div class="grid-2" style="margin-bottom:16px">
+    <div class="card">
+      <div class="card-header">🥁 FX 1 — Snare Gated Reverb</div>
+      <div class="card-body">
+        <table class="info-table">
+          <tr><td>Type</td><td class="val">Gated Verb</td></tr>
+          <tr><td>Decay</td><td class="val">1.2–2.0 sec</td></tr>
+          <tr><td>Pre-delay</td><td class="val">20–40 ms</td></tr>
+          <tr><td>HPF</td><td class="val">150–200 Hz</td></tr>
+          <tr><td>Cut</td><td class="val">300–500 Hz</td></tr>
+          <tr><td>Boost</td><td class="val">5–7 kHz</td></tr>
+          <tr><td>LPF</td><td class="val">8–10 kHz</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">🙏 FX 2 — Big Hall (Worship Wash)</div>
+      <div class="card-body">
+        <table class="info-table">
+          <tr><td>Decay</td><td class="val">4–6 sec</td></tr>
+          <tr><td>Pre-delay</td><td class="val">60–100 ms</td></tr>
+          <tr><td>Used for</td><td>Big choruses · Pads · Snare (lightly)</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">🎤 FX 3 — Vocal Plate Reverb</div>
+      <div class="card-body">
+        <table class="info-table">
+          <tr><td>Type</td><td class="val">Plate</td></tr>
+          <tr><td>Decay</td><td class="val">2.5–3.5 sec</td></tr>
+          <tr><td>Pre-delay</td><td class="val">40–80 ms</td></tr>
+          <tr><td>HPF</td><td class="val">150 Hz</td></tr>
+          <tr><td>LPF</td><td class="val">8–10 kHz</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">⏱️ FX 4 — Vocal Delay (Tempo Synced)</div>
+      <div class="card-body">
+        <table class="info-table">
+          <tr><td>Timing</td><td class="val">1/4 or 1/8 dotted</td></tr>
+          <tr><td>Feedback</td><td class="val">20–35%</td></tr>
+          <tr><td>HPF</td><td class="val">150 Hz</td></tr>
+          <tr><td>LPF</td><td class="val">6–8 kHz</td></tr>
+          <tr><td>⚡</td><td><strong>Ride this LIVE</strong> — huge for worship style</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">🔇 FX 5–8 — De-esser (Singing Vocals)</div>
+    <div class="card-body">
+      <table class="info-table">
+        <tr><th>Parameter</th><th>Value</th></tr>
+        <tr><td>Frequency</td><td class="val">5.5–7.5 kHz</td></tr>
+        <tr><td>Mode</td><td class="val">Split (preferred)</td></tr>
+        <tr><td>Threshold</td><td>Set for peaks</td></tr>
+        <tr><td>Ratio</td><td class="val">4–6:1</td></tr>
+        <tr><td>Attack</td><td class="val">Fast (1–5 ms)</td></tr>
+        <tr><td>Release</td><td class="val">50–80 ms</td></tr>
+        <tr><td>GR Target</td><td class="val">3–6 dB</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══ ROUTING ══ -->
+<section id="routing">
+  <div class="section-title">Suggested Routing</div>
+  <div class="grid-2" style="margin-bottom:20px">
+    <div>
+      <h3 style="font-size:14px;margin-bottom:12px;color:var(--text2);text-transform:uppercase;letter-spacing:1px">Processing Groups</h3>
+      <p style="font-size:12px;color:var(--text3);margin-bottom:12px">Use to process instruments together and glue (use Bass channel individually).</p>
+      <div class="grid-2" style="gap:12px">
+        <div class="routing-block">
+          <h4>Drum Bus</h4>
+          <ul><li>Kick In</li><li>Kick Out</li><li>Snare Top</li><li>Snare Bottom</li><li>Hi Hat</li><li>Toms</li><li>Overheads</li></ul>
+        </div>
+        <div class="routing-block">
+          <h4>Band Bus</h4>
+          <ul><li>Keys</li><li>Electric Guitars</li><li>Acoustic Guitars</li><li>Tracks</li></ul>
+        </div>
+        <div class="routing-block">
+          <h4>Vocals Bus</h4>
+          <ul><li>All vocals</li></ul>
+        </div>
+        <div class="routing-block">
+          <h4>FX Bus</h4>
+          <ul><li>All wet effects units</li></ul>
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3 style="font-size:14px;margin-bottom:12px;color:var(--text2);text-transform:uppercase;letter-spacing:1px">Mixing DCAs</h3>
+      <p style="font-size:12px;color:var(--text3);margin-bottom:12px">Use these to mix live (use Bass channel individually).</p>
+      <div class="grid-2" style="gap:12px">
+        <div class="routing-block"><h4>Drums DCA</h4></div>
+        <div class="routing-block"><h4>Band DCA</h4></div>
+        <div class="routing-block"><h4>Lead Vox DCA</h4></div>
+        <div class="routing-block"><h4>BVs DCA</h4></div>
+        <div class="routing-block"><h4>FX DCA</h4></div>
+        <div class="routing-block"><h4>Speaking Mics DCA</h4></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CHECKLIST ══ -->
+<section id="checklist">
+  <div class="section-title">Quick Checklist</div>
+  <div class="grid-2" style="margin-bottom:20px">
+    <div class="card">
+      <div class="card-header">❌ Common Problems</div>
+      <div class="card-body">
+        <ul class="checklist">
+          <li>Mud at 250 Hz? <strong>CUT IT</strong></li>
+          <li>Vocals buried? More <strong>compression</strong>, not just volume</li>
+          <li>Mix narrow? <strong>PAN</strong> guitars + keys</li>
+          <li>Sounds dry? Increase <strong>pre-delay</strong>, not reverb level</li>
+          <li>Low end messy? <strong>Kick + bass only</strong></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">📈 DCA Suggestions</div>
+      <div class="card-body">
+        <table class="info-table">
+          <tr><th>Situation</th><th>Action</th></tr>
+          <tr><td>Verse → Chorus build</td><td>Push: Drums · Guitars · Keys · FX<br>Keep: Vocal steady</td></tr>
+          <tr><td>Vocals get lost</td><td>Pull <span class="val">Band DCA</span> down slightly (NOT push vocals)</td></tr>
+          <tr><td>Mix feels small</td><td>Push <span class="val">FX DCA</span></td></tr>
+          <tr><td>Mix gets muddy</td><td>Pull: <span class="val">Acoustic · Keys · Band DCA</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="note-box" style="font-size:14px;border-color:rgba(240,165,0,.4)">
+    <strong>Final Insight:</strong> The biggest difference with a good mix isn't EQ or compression…<br>
+    It's <strong>CONTROL + CONSISTENCY + FX AUTOMATION</strong><br>
+    → Compress more than you think · Use delays musically · Keep vocals unwavering
+  </div>
+</section>
+
+</main>
+
+<script>
+// ═══ NAVIGATION ═══
+function showSection(id) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  drawAllEQ();
+}
+
+// ═══ EQ DATA ═══
+const eqData = {
+  kick:   { hpf: 35, bands: [{f:65,g:6,bw:1.2,c:'#3ecf8e'},{f:300,g:-6,bw:1.5,c:'#e05050'},{f:4000,g:5,bw:1.2,c:'#3ecf8e'},{f:9000,g:2.5,bw:2,c:'#4fa8e8'}] },
+  snare:  { hpf: 90, bands: [{f:175,g:5,bw:1.2,c:'#3ecf8e'},{f:600,g:-5,bw:1.3,c:'#e05050'},{f:6000,g:6,bw:1.1,c:'#3ecf8e'},{f:10000,g:3,bw:2,c:'#4fa8e8'}] },
+  toms:   { hpf: 70, bands: [{f:100,g:5,bw:1.2,c:'#3ecf8e'},{f:450,g:-5,bw:1.4,c:'#e05050'},{f:5000,g:4,bw:1.2,c:'#3ecf8e'}] },
+  oh:     { hpf: 300, bands: [{f:300,g:-4,bw:1.5,c:'#e05050'},{f:3000,g:-2,bw:1.2,c:'#e05050'},{f:10000,g:5,bw:2,c:'#3ecf8e'}] },
+  bass:   { hpf: 50, bands: [{f:80,g:5,bw:1.2,c:'#3ecf8e'},{f:300,g:-5,bw:1.5,c:'#e05050'},{f:1200,g:4,bw:1.3,c:'#3ecf8e'},{f:8000,g:1.5,bw:2,c:'#4fa8e8'}] },
+  keys:   { hpf: 100, bands: [{f:200,g:-4,bw:1.4,c:'#e05050'},{f:300,g:-3,bw:1.2,c:'#e05050'},{f:3500,g:4,bw:1.2,c:'#3ecf8e'},{f:9000,g:2,bw:2,c:'#4fa8e8'}] },
+  egtr:   { hpf: 100, bands: [{f:150,g:-3,bw:1.5,c:'#e05050'},{f:400,g:-5,bw:1.3,c:'#e05050'},{f:3000,g:4,bw:1.2,c:'#3ecf8e'}] },
+  agtr:   { hpf: 125, bands: [{f:250,g:-5,bw:1.4,c:'#e05050'},{f:4000,g:4,bw:1.1,c:'#3ecf8e'},{f:9000,g:3.5,bw:2,c:'#4fa8e8'}] },
+  lead:   { hpf: 100, bands: [{f:300,g:-5,bw:1.4,c:'#e05050'},{f:3500,g:4,bw:1.1,c:'#3ecf8e'},{f:11000,g:3,bw:2,c:'#4fa8e8'}] },
+  bvs:    { hpf: 150, bands: [{f:250,g:-4,bw:1.4,c:'#e05050'},{f:4500,g:4,bw:1.1,c:'#3ecf8e'},{f:12000,g:2,bw:2,c:'#4fa8e8'}] },
+  speak:  { hpf: 125, bands: [{f:300,g:-4,bw:1.4,c:'#e05050'},{f:4000,g:3,bw:1.1,c:'#3ecf8e'},{f:10000,g:1.5,bw:2,c:'#4fa8e8'}] },
+};
+
+function freqToX(f, w) {
+  const minLog = Math.log10(20), maxLog = Math.log10(20000);
+  return ((Math.log10(f) - minLog) / (maxLog - minLog)) * w;
+}
+function gainToY(g, h) { return h/2 - (g / 15) * (h/2 - 20); }
+
+function drawEQ(canvasId, data) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // Grid
+  ctx.strokeStyle = '#1e2228'; ctx.lineWidth = 1;
+  const freqs = [20,50,100,200,500,1000,2000,5000,10000,20000];
+  freqs.forEach(f => {
+    const x = freqToX(f, W);
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  });
+  const gains = [-12,-9,-6,-3,0,3,6,9,12];
+  gains.forEach(g => {
+    const y = gainToY(g, H);
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    ctx.fillStyle = '#333640'; ctx.font = '9px sans-serif';
+    ctx.fillText((g > 0 ? '+' : '') + g + ' dB', 4, y - 2);
+  });
+
+  // Freq labels
+  const fLabels = [{f:20,l:'20'},{f:50,l:'50'},{f:100,l:'100'},{f:200,l:'200'},{f:500,l:'500'},{f:1000,l:'1k'},{f:2000,l:'2k'},{f:5000,l:'5k'},{f:10000,l:'10k'},{f:20000,l:'20k'}];
+  ctx.fillStyle = '#444'; ctx.font = '9px sans-serif';
+  fLabels.forEach(({f, l}) => { ctx.fillText(l, freqToX(f, W) - 6, H - 4); });
+
+  // Zero line
+  ctx.strokeStyle = '#2a2d35'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0, H/2); ctx.lineTo(W, H/2); ctx.stroke();
+
+  // Compute full response
+  function bellGain(f, cf, gainDb, bw) {
+    const x = Math.log10(f / cf);
+    return gainDb * Math.exp(-(x*x) / (2 * (bw * 0.3) * (bw * 0.3)));
+  }
+
+  const steps = W;
+  const totalGain = new Float32Array(steps);
+  const minLogF = Math.log10(20), maxLogF = Math.log10(20000);
+
+  for (let i = 0; i < steps; i++) {
+    const f = Math.pow(10, minLogF + (i / steps) * (maxLogF - minLogF));
+    let g = 0;
+    if (data.hpf) {
+      const roll = Math.min(0, -12 * Math.log2(data.hpf / Math.max(f, 1)));
+      g += roll;
+    }
+    data.bands.forEach(b => { g += bellGain(f, b.f, b.g, b.bw); });
+    totalGain[i] = g;
+  }
+
+  // Draw filled curve
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, 'rgba(240,165,0,0.25)');
+  grad.addColorStop(0.5, 'rgba(240,165,0,0.05)');
+  grad.addColorStop(1, 'rgba(240,165,0,0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(0, gainToY(totalGain[0], H));
+  for (let i = 1; i < steps; i++) { ctx.lineTo(i, gainToY(totalGain[i], H)); }
+  ctx.lineTo(W, H/2); ctx.lineTo(0, H/2); ctx.closePath(); ctx.fill();
+
+  // Draw curve line
+  ctx.strokeStyle = '#f0a500'; ctx.lineWidth = 2; ctx.shadowColor = '#f0a500'; ctx.shadowBlur = 6;
+  ctx.beginPath();
+  ctx.moveTo(0, gainToY(totalGain[0], H));
+  for (let i = 1; i < steps; i++) { ctx.lineTo(i, gainToY(totalGain[i], H)); }
+  ctx.stroke(); ctx.shadowBlur = 0;
+
+  // Band markers
+  data.bands.forEach(b => {
+    const x = freqToX(b.f, W);
+    const y = gainToY(b.g, H);
+    ctx.fillStyle = b.c; ctx.strokeStyle = '#0c0d10'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#aaa'; ctx.font = 'bold 9px sans-serif';
+    const label = b.f >= 1000 ? (b.f/1000)+'k' : b.f;
+    ctx.fillText(label, x - 10, y + (b.g > 0 ? -8 : 16));
+  });
+}
+
+function drawAllEQ() {
+  setTimeout(() => {
+    Object.keys(eqData).forEach(k => {
+      if (document.getElementById('eq-'+k)) drawEQ('eq-'+k, eqData[k]);
+    });
+  }, 50);
+}
+
+// ═══ COMPRESSOR DATA ═══
+const compData = {
+  kick: {
+    punch: {ratio:'4:1',attack:'30 ms',release:'80 ms',threshold:'–18 dB',makeup:'+3 to +5 dB',knee:'Hard'},
+    tight: {ratio:'6:1',attack:'8 ms',release:'60 ms',threshold:'–22 dB',makeup:'+4 to +6 dB',knee:'Hard'},
+    soft: {ratio:'2:1',attack:'30 ms',release:'100 ms',threshold:'–15 dB',makeup:'+2 to +3 dB',knee:'Soft'},
+  },
+  snare: {
+    punch: {ratio:'4:1',attack:'20 ms',release:'70 ms',threshold:'–18 dB',makeup:'+4 to +6 dB',knee:'Medium/Hard'},
+    fat: {ratio:'5:1',attack:'30 ms',release:'100 ms',threshold:'–20 dB',makeup:'+5 to +7 dB',knee:'Medium'},
+    soft: {ratio:'2:1',attack:'30 ms',release:'120 ms',threshold:'–14 dB',makeup:'+2 to +3 dB',knee:'Soft'},
+  },
+  bvs: {
+    blend: {ratio:'3:1',attack:'15 ms',release:'80 ms',threshold:'–18 dB',makeup:'+3 to +4 dB',knee:'Soft'},
+    tight: {ratio:'4:1',attack:'10 ms',release:'70 ms',threshold:'–18 dB',makeup:'+3 to +4 dB',knee:'Soft'},
+    soft: {ratio:'2:1',attack:'25 ms',release:'120 ms',threshold:'–18 dB',makeup:'+3 to +4 dB',knee:'Soft'},
+  },
+  speak: {
+    clear: {ratio:'3:1',attack:'10 ms',release:'60 ms',threshold:'–22 dB',makeup:'+4 to +6 dB',knee:'Medium'},
+    firm: {ratio:'4:1',attack:'5 ms',release:'50 ms',threshold:'–22 dB',makeup:'+4 to +6 dB',knee:'Medium'},
+    natural: {ratio:'2:1',attack:'20 ms',release:'100 ms',threshold:'–22 dB',makeup:'+4 to +6 dB',knee:'Medium'},
+  },
+  bass: {
+    solid: {ratio:'4:1',attack:'25 ms',release:'100 ms',threshold:'–20 dB',makeup:'+4 to +6 dB',knee:'Soft'},
+    tight: {ratio:'6:1',attack:'8 ms',release:'80 ms',threshold:'–24 dB',makeup:'+5 to +7 dB',knee:'Medium'},
+  },
+  keys: {
+    even: {ratio:'3:1',attack:'20 ms',release:'100 ms',threshold:'–18 dB',makeup:'+3 to +4 dB',knee:'Soft'},
+    punch: {ratio:'4:1',attack:'30 ms',release:'80 ms',threshold:'–18 dB',makeup:'+3 to +4 dB',knee:'Soft'},
+    soft: {ratio:'2:1',attack:'30 ms',release:'120 ms',threshold:'–18 dB',makeup:'+3 to +4 dB',knee:'Soft'},
+  },
+  drumbus: {
+    glue: {ratio:'2:1',attack:'30 ms',release:'100 ms',threshold:'–16 dB',makeup:'+2 to +3 dB',knee:'Soft'},
+    punch: {ratio:'4:1',attack:'40 ms',release:'80 ms',threshold:'–18 dB',makeup:'+3 to +4 dB',knee:'Medium'},
+  },
+  vocalbus: {
+    glue: {ratio:'3:1',attack:'20 ms',release:'100 ms',threshold:'–18 dB',makeup:'0 dB',knee:'Soft'},
+    upfront: {ratio:'4:1',attack:'10 ms',release:'80 ms',threshold:'–18 dB',makeup:'0 dB',knee:'Soft'},
+    soft: {ratio:'2:1',attack:'30 ms',release:'120 ms',threshold:'–18 dB',makeup:'0 dB',knee:'Soft'},
+  },
+};
+
+// Single-preset comps (no tabs)
+const singleComps = {
+  toms: {ratio:'4:1',attack:'15–25 ms',release:'80–120 ms',threshold:'–18 dB',makeup:'+3 to +5 dB',knee:'Hard'},
+  oh: {ratio:'2:1',attack:'30–40 ms',release:'120–180 ms',threshold:'–16 dB',makeup:'+1 to +2 dB',knee:'Soft'},
+  egtr: {ratio:'3:1',attack:'15–25 ms',release:'80–120 ms',threshold:'–18 dB',makeup:'+2 to +4 dB',knee:'Soft'},
+  agtr: {ratio:'3:1',attack:'10 ms',release:'80 ms',threshold:'–18 dB',makeup:'+3 to +5 dB',knee:'Soft'},
+  lead: {ratio:'4:1',attack:'15–25 ms',release:'70–100 ms',threshold:'–20 dB',makeup:'+4 to +6 dB',knee:'Medium'},
+  bandbus: {ratio:'2:1',attack:'30 ms',release:'Auto',threshold:'–14 dB',makeup:'+1 to +2 dB',knee:'Soft'},
+};
+
+function knobAngle(param, value) {
+  const ratioMap = {'1.5:1':-80,'2:1':-60,'2.5:1':-40,'2–3:1':-50,'3:1':-20,'4:1':10,'5:1':40,'6:1':70,'1.5–2:1':-70,'2–3:1':-50,'3:1':-20,'4:1':10};
+  const attackMap = {'5 ms':-80,'8 ms':-70,'10 ms':-60,'15 ms':-50,'15–25 ms':-40,'20 ms':-30,'25 ms':-20,'30 ms':0,'30–40 ms':10,'40 ms':30,'Slow':70};
+  const releaseMap = {'50 ms':-70,'60 ms':-60,'70 ms':-50,'70–100 ms':-40,'80 ms':-30,'80–120 ms':-20,'100 ms':0,'100 ms':0,'120 ms':20,'120–180 ms':30,'Auto':60};
+  const threshMap = {'–14 dB':-20,'–15 dB':-30,'–16 dB':-40,'–18 dB':-50,'–20 dB':-60,'–22 dB':-70,'–24 dB':-80};
+  if (param==='ratio') return (ratioMap[value]||0);
+  if (param==='attack') return (attackMap[value]||0);
+  if (param==='release') return (releaseMap[value]||0);
+  if (param==='threshold') return (threshMap[value]||0);
+  return 0;
+}
+
+function renderCompUnit(preset, presetName) {
+  const knobDeg = (p,v) => `rotate(${knobAngle(p,v)}deg)`;
+  const grHeight = ['1–2 dB','2–3 dB','2–4 dB','3–5 dB'].includes(preset.makeup) ? 40 :
+                   ['4–6 dB','5–7 dB','+4 to +6 dB','+5 to +7 dB'].includes(preset.makeup) ? 65 : 50;
+  const bars = [35,50,grHeight,55,42,38,60,45].map(h =>
+    `<div class="meter-bar" style="height:${h}%"></div>`).join('');
+  return `
+  <div class="comp-unit">
+    <div class="comp-brand">Analog Compressor</div>
+    <div class="comp-preset-label">${presetName.toUpperCase()}</div>
+    <div class="comp-knobs comp-knobs-5">
+      <div class="knob-group">
+        <div class="knob" style="--rot:${knobDeg('ratio',preset.ratio)}"></div>
+        <div class="knob-value">${preset.ratio}</div>
+        <div class="knob-label">Ratio</div>
+      </div>
+      <div class="knob-group">
+        <div class="knob" style="--rot:${knobDeg('attack',preset.attack)}"></div>
+        <div class="knob-value">${preset.attack}</div>
+        <div class="knob-label">Attack</div>
+      </div>
+      <div class="knob-group">
+        <div class="knob" style="--rot:${knobDeg('release',preset.release)}"></div>
+        <div class="knob-value">${preset.release}</div>
+        <div class="knob-label">Release</div>
+      </div>
+      <div class="knob-group">
+        <div class="knob" style="--rot:${knobDeg('threshold',preset.threshold)}"></div>
+        <div class="knob-value">${preset.threshold}</div>
+        <div class="knob-label">Threshold</div>
+      </div>
+      <div class="knob-group">
+        <div class="knob" style="--rot:rotate(30deg)"></div>
+        <div class="knob-value">${preset.makeup}</div>
+        <div class="knob-label">Makeup</div>
+      </div>
+    </div>
+    <div class="comp-meters">${bars}</div>
+    <div class="comp-switch-row">
+      <span class="comp-switch on">In</span>
+      <span class="comp-switch on">Knee: ${preset.knee}</span>
+      <span class="comp-switch on">Stereo Link</span>
+    </div>
+  </div>`;
+}
+
+function switchPreset(instrument, presetKey) {
+  const container = document.getElementById(instrument + '-comp');
+  const tabs = document.querySelectorAll(`#${instrument}-tabs .preset-tab`);
+  tabs.forEach(t => t.classList.toggle('active', t.textContent.toLowerCase().includes(presetKey.toLowerCase())));
+  const presets = compData[instrument];
+  if (presets && presets[presetKey]) {
+    container.innerHTML = renderCompUnit(presets[presetKey], presetKey);
+  }
+}
+
+// Band lists
+const drumbusDeq = [
+  {freq:'80–120 Hz',name:'Low Cut Control',purpose:'Stops bass/kick masking from instruments',params:'Mode: Bell or Shelf · Trigger: When mix builds · Ratio: 2:1 · GR: 2–3 dB'},
+  {freq:'200–350 Hz',name:'Low-Mid Mud',purpose:'This is the "clean" zone',params:'Q: Medium · Ratio: 2.5–3:1 · Attack: 20 ms · Release: 150 ms · GR: 3–5 dB',critical:true},
+  {freq:'2–4 kHz',name:'Presence Control',purpose:'Stops guitars/keys fighting vocals — Sidechained to Vocal Bus',params:'Ratio: 2:1 · GR: 2–3 dB'},
+  {freq:'8–12 kHz',name:'Air',purpose:'Keeps openness without harshness',params:'Optional dynamic boost or control · Ratio: 1.5–2:1 · GR: 1–2 dB'},
+];
+const drumbusMbc = [
+  {freq:'20–80 Hz',name:'Sub',purpose:'Keeps kick solid without flabbing',params:'Threshold: –30 dB · Ratio: 3:1 · Attack: 40 ms · Release: 120 ms · GR: 3–5 dB'},
+  {freq:'80–300 Hz',name:'Low-Mid',purpose:'This is where your mix gets "clean"',params:'Threshold: –28 dB · Ratio: 4:1 · Attack: 20 ms · Release: 120 ms · GR: 4–6 dB',critical:true},
+  {freq:'300 Hz–4 kHz',name:'Mid/Punch',purpose:'Keeps punch but avoids honk',params:'Threshold: –26 dB · Ratio: 2.5:1 · Attack: 15 ms · Release: 100 ms · GR: 2–4 dB'},
+  {freq:'4 kHz–16 kHz',name:'Top End',purpose:'Prevents harsh crashes in loud moments',params:'Threshold: –24 dB · Ratio: 2:1 · Attack: 5 ms · Release: 80 ms · GR: 2–3 dB'},
+];
+const bandDeq = [
+  {freq:'80–120 Hz',name:'Low Cut Control',purpose:'Stops bass/kick masking from instruments',params:'Mode: Bell or Shelf · Ratio: 2:1 · GR: 2–3 dB'},
+  {freq:'200–350 Hz',name:'Low-Mid Mud',purpose:'This is the "clean" zone',params:'Q: Medium · Ratio: 2.5–3:1 · Attack: 20 ms · Release: 150 ms · GR: 3–5 dB',critical:true},
+  {freq:'2–4 kHz',name:'Presence Control',purpose:'Stops guitars/keys fighting vocals',params:'Ratio: 2:1 · GR: 2–3 dB · Sidechain: Vocal Bus'},
+  {freq:'8–12 kHz',name:'Air',purpose:'Keeps openness without harshness',params:'Ratio: 1.5–2:1 · GR: 1–2 dB'},
+];
+const vocalDeq = [
+  {freq:'200–350 Hz',name:'Low-Mid Control',purpose:'Removes proximity + muddiness',params:'Ratio: 3:1 · Attack: 15 ms · Release: 120 ms · GR: 3–5 dB',critical:true},
+  {freq:'800 Hz–1.5 kHz',name:'Nasal',purpose:'Stops "honky" tone',params:'Ratio: 2.5:1 · GR: 2–4 dB'},
+  {freq:'3–5 kHz',name:'Presence',purpose:'Prevents harsh shouting',params:'Mode: Dynamic cut · Ratio: 2:1 · GR: 2–3 dB'},
+  {freq:'10–12 kHz',name:'Air',purpose:'Keeps that expensive top-end',params:'Gentle dynamic boost · Ratio: 1.5:1 · GR: 1–2 dB'},
+];
+
+function renderBandList(bands) {
+  return bands.map(b => `
+    <div class="band-item">
+      <div>
+        <div class="band-name">${b.name}${b.critical ? '<span class="critical-badge">Critical</span>' : ''}</div>
+        <div class="band-freq">${b.freq}</div>
+      </div>
+      <div>
+        <div class="band-params">${b.params}</div>
+        <div class="band-purpose">${b.purpose}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ═══ INIT ═══
+function initAll() {
+  // Render single comps
+  Object.entries(singleComps).forEach(([k, preset]) => {
+    const el = document.getElementById(k+'-comp');
+    if (el) el.innerHTML = renderCompUnit(preset, 'Default');
+  });
+
+  // Render first preset for multi-preset comps
+  Object.keys(compData).forEach(k => {
+    const firstKey = Object.keys(compData[k])[0];
+    const el = document.getElementById(k+'-comp');
+    if (el) el.innerHTML = renderCompUnit(compData[k][firstKey], firstKey);
+  });
+
+  // Band lists
+  document.getElementById('drumbus-mbc').innerHTML = renderBandList(drumbusMbc);
+  document.getElementById('drumbus-deq').innerHTML = renderBandList(drumbusDeq);
+  document.getElementById('bandbus-deq').innerHTML = renderBandList(bandDeq);
+  document.getElementById('vocalbus-deq').innerHTML = renderBandList(vocalDeq);
+
+  drawAllEQ();
+}
+
+window.addEventListener('load', initAll);
+</script>
+</body>
+</html>
