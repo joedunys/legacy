@@ -23,6 +23,7 @@
     --text2: #9a9ba8;
     --text3: #6a6b78;
     --nav-w: 200px;
+    --topbar-h: 0px;
   }
 
   body {
@@ -34,6 +35,44 @@
     overflow-x: hidden;
   }
 
+  /* ── MOBILE TOPBAR ── */
+  .topbar {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 52px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    z-index: 200;
+    align-items: center;
+    padding: 0 16px;
+    gap: 12px;
+  }
+  .topbar-title { flex: 1; }
+  .topbar-title h2 { font-size: 13px; font-weight: 700; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; }
+  .topbar-title p { font-size: 10px; color: var(--text3); }
+  .hamburger {
+    background: none; border: none; cursor: pointer;
+    display: flex; flex-direction: column; gap: 5px; padding: 4px;
+  }
+  .hamburger span {
+    display: block; width: 22px; height: 2px;
+    background: var(--text); border-radius: 2px;
+    transition: all .2s;
+  }
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* overlay */
+  .nav-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.5);
+    z-index: 149;
+  }
+  .nav-overlay.visible { display: block; }
+
   /* ── NAV ── */
   nav {
     width: var(--nav-w);
@@ -44,8 +83,9 @@
     top: 0; left: 0;
     display: flex;
     flex-direction: column;
-    z-index: 100;
+    z-index: 150;
     overflow-y: auto;
+    transition: transform .25s ease;
   }
 
   .nav-logo {
@@ -401,12 +441,73 @@
 
   /* ── GR meter animation ── */
   @keyframes pulse { 0%,100%{height:40%} 50%{height:70%} }
+
+  /* ══════════════════════════════════
+     MOBILE RESPONSIVE
+  ══════════════════════════════════ */
+  @media (max-width: 768px) {
+    :root { --topbar-h: 52px; }
+    .topbar { display: flex; }
+    nav {
+      top: 0;
+      transform: translateX(-100%);
+      min-height: 100vh;
+      box-shadow: 4px 0 24px rgba(0,0,0,.6);
+    }
+    nav.open { transform: translateX(0); }
+    main {
+      margin-left: 0;
+      max-width: 100vw;
+      padding: 16px 14px 80px;
+      margin-top: var(--topbar-h);
+    }
+    .grid-2, .grid-3 { grid-template-columns: 1fr; gap: 14px; }
+    .section-title { font-size: 16px; flex-wrap: wrap; }
+    .page-header { margin-bottom: 20px; }
+    .page-header h1 { font-size: 20px; }
+    .eq-canvas { width: 100%; height: auto; }
+    .comp-knobs-5 { grid-template-columns: repeat(3, 1fr); }
+    .knob { width: 34px; height: 34px; }
+    .knob-value { font-size: 10px; }
+    .knob-label { font-size: 8px; }
+    .comp-grid { grid-template-columns: 1fr; }
+    .band-item { grid-template-columns: 1fr; gap: 6px; }
+    .band-freq { font-size: 13px; }
+    .card-body { overflow-x: auto; }
+    .info-table { min-width: 320px; }
+    .preset-tabs { flex-wrap: wrap; }
+    .routing-block { padding: 10px 12px; }
+    .note-box { font-size: 12px; }
+    .checklist li { font-size: 12px; }
+    .comp-meters { height: 28px; }
+  }
+
+  @media (max-width: 420px) {
+    main { padding: 12px 10px 80px; }
+    .comp-knobs-5 { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .knob { width: 30px; height: 30px; }
+    .comp-unit { padding: 10px 12px 12px; }
+    .section-title { font-size: 15px; }
+    .card-header { font-size: 10px; }
+  }
 </style>
 </head>
 <body>
 
+<!-- ═══ MOBILE TOPBAR ═══ -->
+<div class="topbar">
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="topbar-title">
+    <h2>Live Mix</h2>
+    <p>FOH Reference · Legacy Church</p>
+  </div>
+</div>
+<div class="nav-overlay" id="nav-overlay"></div>
+
 <!-- ═══ NAVIGATION ═══ -->
-<nav>
+<nav id="sidenav">
   <div class="nav-logo">
     <h2>Live Mix</h2>
     <p>FOH Reference · Legacy Church</p>
@@ -1231,7 +1332,29 @@ function showSection(id) {
   document.getElementById(id).classList.add('active');
   event.currentTarget.classList.add('active');
   drawAllEQ();
+  // Close mobile nav after selection
+  closeNav();
 }
+
+function closeNav() {
+  document.getElementById('sidenav').classList.remove('open');
+  document.getElementById('nav-overlay').classList.remove('visible');
+  document.getElementById('hamburger').classList.remove('open');
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  const hamburger = document.getElementById('hamburger');
+  const overlay = document.getElementById('nav-overlay');
+  const sidenav = document.getElementById('sidenav');
+
+  hamburger.addEventListener('click', function() {
+    const isOpen = sidenav.classList.toggle('open');
+    overlay.classList.toggle('visible', isOpen);
+    hamburger.classList.toggle('open', isOpen);
+  });
+
+  overlay.addEventListener('click', closeNav);
+});
 
 // ═══ EQ DATA ═══
 const eqData = {
